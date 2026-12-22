@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** What the dashboard does with projects, against a real Postgres. */
+/** What the dashboard does with projects and the issue list, against a real Postgres. */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 class DashboardApiTests {
@@ -65,6 +65,10 @@ class DashboardApiTests {
 						 "frames": [{"function": "%s", "file": "/app.js", "line": 1, "column": 1}]}}
 						""".formatted(message, function)))
 				.andExpect(status().isAccepted());
+	}
+
+	private ResultActions search(String q) throws Exception {
+		return mvc.perform(get("/api/projects/{id}/issues", projectId).param("q", q)).andExpect(status().isOk());
 	}
 
 	private ResultActions rename(long id, String body) throws Exception {
@@ -113,5 +117,58 @@ class DashboardApiTests {
 		mvc.perform(get("/api/projects/999999")).andExpect(status().isNotFound());
 		rename(999999, "{\"name\": \"x\"}").andExpect(status().isNotFound());
 		mvc.perform(delete("/api/projects/999999")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void searchMatchesTitleOrCulpritIgnoringCase() throws Exception {
+		send(project, "Payment timed out", "checkout");
+		send(project, "Image missing", "renderGallery");
+
+		search("PAYMENT").andExpect(jsonPath("$.total").value(1))
+				.andExpect(jsonPath("$.items[0].title").value("Error: Payment timed out"));
+		search("gallery").andExpect(jsonPath("$.total").value(1))
+				.andExpect(jsonPath("$.items[0].title").value("Error: Image missing"));
+		search("nothing like this").andExpect(jsonPath("$.total").value(0));
+	}
+
+	@Test
+	void searchTreatsWildcardsAsPlainText() throws Exception {
+		send(project, "Disk 100% full!", "load_user");
+		send(project, "Disk 100 of 200 full", "loadXuser");
+
+		search("100%").andExpect(jsonPath("$.total").value(1));
+		search("load_user").andExpect(jsonPath("$.total").value(1));
+		search("full!").andExpect(jsonPath("$.total").value(1));
+	}
+
+	@Test
+	void searchCombinesWithTheStatusFilter() throws Exception {
+		send(project, "Payment timed out", "checkout");
+
+		mvc.perform(get("/api/projects/{id}/issues?status=RESOLVED&q=payment", projectId))
+				.andExpect(jsonPath("$.total").value(0));
+		mvc.perform(get("/api/projects/{id}/issues?status=UNRESOLVED&q=payment", projectId))
+				.andExpect(jsonPath("$.total").value(1));
+	}
+
+	@Test
+	void issuesComeInPagesNewestFirst() throws Exception {
+		send(project, "first", "a");
+		send(project, "second", "b");
+		send(project, "third", "c");
+
+		mvc.perform(get("/api/projects/{id}/issues?size=2", projectId))
+				.andExpect(jsonPath("$.total").value(3))
+				.andExpect(jsonPath("$.items.length()").value(2))
+				.andExpect(jsonPath("$.items[0].title").value("Error: third"));
+		mvc.perform(get("/api/projects/{id}/issues?size=2&page=1", projectId))
+				.andExpect(jsonPath("$.items.length()").value(1))
+				.andExpect(jsonPath("$.items[0].title").value("Error: first"));
+	}
+
+	@Test
+	void outOfRangePagingIsRejected() throws Exception {
+		mvc.perform(get("/api/projects/{id}/issues?page=-1", projectId)).andExpect(status().isBadRequest());
+		mvc.perform(get("/api/projects/{id}/issues?size=101", projectId)).andExpect(status().isBadRequest());
 	}
 }

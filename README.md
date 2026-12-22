@@ -90,7 +90,7 @@ cd sdk && npm test
 | GET    | `/api/projects/{id}`                  | One project                               |
 | PATCH  | `/api/projects/{id}`                  | Rename                                    |
 | DELETE | `/api/projects/{id}`                  | Delete with all its issues and events     |
-| GET    | `/api/projects/{id}/issues?status=`   | Issues, newest activity first             |
+| GET    | `/api/projects/{id}/issues`           | Issues, newest activity first. Optional: `status`, `q` (search), `page` (from 0), `size` (max 100) |
 | GET    | `/api/issues/{id}`                    | One issue                                 |
 | PATCH  | `/api/issues/{id}`                    | Set status: `UNRESOLVED`, `RESOLVED`, `IGNORED` |
 | GET    | `/api/issues/{id}/events`             | Latest 50 events of an issue              |

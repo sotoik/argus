@@ -84,7 +84,7 @@ class IngestFlowTests {
 
 		JsonNode issues = json.readTree(mvc.perform(get("/api/projects/{id}/issues", projectId))
 				.andExpect(status().isOk())
-				.andReturn().getResponse().getContentAsString());
+				.andReturn().getResponse().getContentAsString()).get("items");
 
 		assertThat(issues).hasSize(1);
 		JsonNode issue = issues.get(0);
@@ -105,7 +105,7 @@ class IngestFlowTests {
 	void resolvedIssueReopensWhenTheErrorComesBack() throws Exception {
 		send("boom", 10);
 		long issueId = json.readTree(mvc.perform(get("/api/projects/{id}/issues", projectId))
-				.andReturn().getResponse().getContentAsString()).get(0).get("id").asLong();
+				.andReturn().getResponse().getContentAsString()).get("items").get(0).get("id").asLong();
 
 		mvc.perform(patch("/api/issues/{id}", issueId)
 				.contentType(MediaType.APPLICATION_JSON)
@@ -113,7 +113,7 @@ class IngestFlowTests {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("RESOLVED"));
 		mvc.perform(get("/api/projects/{id}/issues?status=UNRESOLVED", projectId))
-				.andExpect(jsonPath("$.length()").value(0));
+				.andExpect(jsonPath("$.total").value(0));
 
 		send("boom", 10);
 

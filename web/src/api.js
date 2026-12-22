@@ -16,8 +16,13 @@ export const api = {
   renameProject: (projectId, name) =>
     request(`/projects/${projectId}`, { method: "PATCH", body: JSON.stringify({ name }) }),
   deleteProject: (projectId) => request(`/projects/${projectId}`, { method: "DELETE" }),
-  listIssues: (projectId, status) =>
-    request(`/projects/${projectId}/issues${status ? `?status=${status}` : ""}`),
+  /** Returns { items, total, page, size }. Pages count from 0. */
+  listIssues: (projectId, { status, q, page }) => {
+    const params = new URLSearchParams({ page });
+    if (status) params.set("status", status);
+    if (q) params.set("q", q);
+    return request(`/projects/${projectId}/issues?${params}`);
+  },
   getIssue: (issueId) => request(`/issues/${issueId}`),
   setIssueStatus: (issueId, status) =>
     request(`/issues/${issueId}`, { method: "PATCH", body: JSON.stringify({ status }) }),
