@@ -1,18 +1,21 @@
 import { parseDsn, type Dsn } from "./dsn";
 import { parseStack } from "./stack";
+import { Throttle } from "./throttle";
 import type { Breadcrumb, EventPayload, ExceptionInfo, InitOptions, Level, Transport } from "./types";
 
-export type { Breadcrumb, EventPayload, ExceptionInfo, Frame, InitOptions, Level, Transport } from "./types";
+export type { Breadcrumb, EventPayload, ExceptionInfo, Frame, InitOptions, Level, Transport, TransportResult } from "./types";
 export { parseStack } from "./stack";
 export { parseDsn } from "./dsn";
 
 const DEFAULT_MAX_BREADCRUMBS = 30;
+const DEFAULT_RETRY_AFTER_MS = 60_000;
 
 interface Client {
   dsn: Dsn;
   options: InitOptions;
   transport: Transport;
   breadcrumbs: Breadcrumb[];
+  throttle: Throttle;
   removeListeners: () => void;
 }
 
@@ -28,6 +31,7 @@ export function init(options: InitOptions): void {
     options,
     transport: options.transport ?? fetchTransport,
     breadcrumbs: [],
+    throttle: new Throttle(),
     removeListeners:
       options.captureGlobalErrors === false || typeof window === "undefined" ? () => {} : listenForGlobalErrors(),
   };
@@ -67,6 +71,11 @@ function send(exception: ExceptionInfo, level: Level): void {
   if (!client) {
     return;
   }
+  const { throttle } = client;
+  // Same level, type, message and stack: the same error again.
+  if (!throttle.allow(JSON.stringify([level, exception]), performance.now())) {
+    return;
+  }
   const event: EventPayload = {
     timestamp: new Date().toISOString(),
     level,
@@ -83,7 +92,14 @@ function send(exception: ExceptionInfo, level: Level): void {
   // An error reporter must never break the page it is watching, and must never
   // report its own failures (that would loop). So: swallow everything.
   try {
-    client.transport(client.dsn.endpoint, client.dsn.publicKey, event).catch(() => {});
+    client
+      .transport(client.dsn.endpoint, client.dsn.publicKey, event)
+      .then((result) => {
+        if (result?.retryAfterMs) {
+          throttle.pause(result.retryAfterMs, performance.now());
+        }
+      })
+      .catch(() => {});
   } catch {
     // ignore
   }
@@ -139,11 +155,16 @@ function listenForGlobalErrors(): () => void {
 }
 
 const fetchTransport: Transport = async (endpoint, publicKey, event) => {
-  await fetch(endpoint, {
+  const response = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Argus-Key": publicKey },
     body: JSON.stringify(event),
     // Lets the request finish even if the user navigates away right after the error.
     keepalive: true,
   });
+  if (response.status !== 429) {
+    return;
+  }
+  const seconds = Number(response.headers.get("Retry-After"));
+  return { retryAfterMs: seconds > 0 ? seconds * 1000 : DEFAULT_RETRY_AFTER_MS };
 };

@@ -42,8 +42,17 @@ export interface EventPayload {
   request?: { url: string; userAgent: string };
 }
 
+/** What a transport may report back. `retryAfterMs` pauses the SDK: the server is refusing events. */
+export interface TransportResult {
+  retryAfterMs?: number;
+}
+
 /** Sends one event. Swappable so tests can capture events instead of using the network. */
-export type Transport = (endpoint: string, publicKey: string, event: EventPayload) => Promise<void>;
+export type Transport = (
+  endpoint: string,
+  publicKey: string,
+  event: EventPayload,
+) => Promise<TransportResult | void>;
 
 export interface InitOptions {
   /** Copied from the project page in the dashboard, e.g. "http://<key>@localhost:8080/1". */
