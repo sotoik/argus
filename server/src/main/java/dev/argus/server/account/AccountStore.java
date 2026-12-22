@@ -25,7 +25,7 @@ public class AccountStore implements UserDetailsService {
 		Optional<Account> created = jdbc.sql("""
 				INSERT INTO users (email, password_hash) VALUES (:email, :hash)
 				ON CONFLICT (email) DO NOTHING
-				RETURNING id, email, password_hash
+				RETURNING id, email, password_hash, read_only
 				""")
 				.param("email", normalize(email))
 				.param("hash", passwordHash)
@@ -39,7 +39,7 @@ public class AccountStore implements UserDetailsService {
 
 	@Override
 	public Account loadUserByUsername(String email) {
-		return jdbc.sql("SELECT id, email, password_hash FROM users WHERE email = :email")
+		return jdbc.sql("SELECT id, email, password_hash, read_only FROM users WHERE email = :email")
 				.param("email", normalize(email))
 				.query(Account.class)
 				.optional()

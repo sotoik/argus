@@ -1,5 +1,6 @@
 package dev.argus.server.config;
 
+import dev.argus.server.account.Account;
 import dev.argus.server.limit.AuthRateLimitFilter;
 import dev.argus.server.limit.LimitProperties;
 import jakarta.servlet.DispatcherType;
@@ -43,7 +44,7 @@ public class SecurityConfig {
 				.build();
 	}
 
-	/** Everything else is the dashboard: a session cookie, and closed unless listed here. */
+	/** Everything else is the dashboard. Its API needs a session unless listed here; its pages hold no data. */
 	@Bean
 	@Order(2)
 	SecurityFilterChain dashboard(HttpSecurity http, LimitProperties limits) throws Exception {
@@ -52,8 +53,13 @@ public class SecurityConfig {
 						// Without this, a 404 or 400 would turn into a 401 on its way to the error page.
 						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 						.requestMatchers("/actuator/health/**").permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/auth/signup").permitAll()
-						.anyRequest().authenticated())
+						.requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/demo").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/auth/options").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/**").authenticated()
+						.requestMatchers("/api/**").hasAuthority(Account.WRITE)
+						.requestMatchers("/actuator/**").authenticated()
+						.requestMatchers(HttpMethod.GET, "/**").permitAll()
+						.anyRequest().denyAll())
 				// The token travels in the XSRF-TOKEN cookie; the dashboard echoes it in a header.
 				.csrf(csrf -> csrf.spa())
 				.formLogin(login -> login

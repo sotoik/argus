@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from "vue";
-import { api, dsnFor } from "../api";
+import { api, dsnFor, testPageFor } from "../api";
+import { canEdit } from "../auth";
 
 const projects = ref([]);
 const name = ref("");
@@ -79,7 +80,7 @@ onMounted(load);
 <template>
   <h1>Projects</h1>
 
-  <form class="row" @submit.prevent="create">
+  <form v-if="canEdit" class="row" @submit.prevent="create">
     <input v-model="name" placeholder="New project name" maxlength="100" aria-label="New project name" />
     <button type="submit" class="primary" :disabled="!name.trim()">Create project</button>
   </form>
@@ -105,8 +106,8 @@ onMounted(load);
       </form>
       <div v-else class="card-head">
         <RouterLink :to="`/projects/${project.id}`" class="card-title">{{ project.name }}</RouterLink>
-        <button type="button" :aria-label="`Rename ${project.name}`" @click="startRename(project)">Rename</button>
-        <button type="button" :aria-label="`Delete ${project.name}`" @click="startDelete(project)">Delete</button>
+        <button v-if="canEdit" type="button" :aria-label="`Rename ${project.name}`" @click="startRename(project)">Rename</button>
+        <button v-if="canEdit" type="button" :aria-label="`Delete ${project.name}`" @click="startDelete(project)">Delete</button>
       </div>
       <div v-if="deletingId === project.id" class="confirm" role="alert">
         <span>Delete {{ project.name }} with all its issues and events? This cannot be undone.</span>
@@ -117,6 +118,7 @@ onMounted(load);
         <code>{{ dsnFor(project) }}</code>
         <button type="button" @click="copy(project)">{{ copiedId === project.id ? "Copied" : "Copy DSN" }}</button>
       </div>
+      <a v-if="testPageFor(project)" :href="testPageFor(project)" target="_blank" class="test-page">Send test errors to this project</a>
     </li>
   </ul>
 </template>

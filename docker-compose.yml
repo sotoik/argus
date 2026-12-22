@@ -1,5 +1,6 @@
-# Local development database. The server and dashboard run on the host
-# (./mvnw spring-boot:run and npm run dev) so code changes reload quickly.
+# docker compose up -d                       only the database, for development. The server
+#                                            and dashboard run on the host and reload quickly.
+# docker compose --profile demo up --build   everything, with the demo account and sample data.
 services:
   postgres:
     image: postgres:17
@@ -16,6 +17,18 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  app:
+    profiles: [demo]
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/argus
+      ARGUS_DEMO_ENABLED: "true"
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   pgdata:

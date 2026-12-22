@@ -68,7 +68,35 @@ project or issue answers 404, exactly like one that does not exist.
 - Sessions live in memory, so restarting the server signs everyone out.
 - Projects created before accounts existed go to the first person who signs up.
 
-## Run it
+## Try it
+
+Needs only Docker:
+
+```sh
+docker compose --profile demo up --build
+```
+
+Open http://localhost:8080 and choose **Explore the demo**. It is a read-only account with
+sample errors. "Send test errors to this project" opens a page with buttons that break in
+different ways, so you can watch real errors arrive.
+
+## Put it online
+
+The [Dockerfile](Dockerfile) builds one image with the server, the dashboard and the test
+page. It needs a PostgreSQL database and fits in 512 MB of memory.
+
+| Environment variable                | For a public demo                                            |
+|-------------------------------------|--------------------------------------------------------------|
+| `DB_URL`, `DB_USER`, `DB_PASSWORD`  | The database. `DB_URL` looks like `jdbc:postgresql://host:5432/name` |
+| `PORT`                              | Usually set by the host. Default 8080                        |
+| `ARGUS_DEMO_ENABLED`                | `true`: adds the demo account and resets it every 30 minutes |
+| `ARGUS_SIGNUP_ENABLED`              | `false`: strangers cannot create accounts                    |
+| `ARGUS_LIMITS_INGESTPERMINUTE`      | `30`: keeps the database small between resets                |
+| `SERVER_FORWARDHEADERSSTRATEGY`     | `native`: the host's proxy handles HTTPS                     |
+
+Run a single instance: sessions and rate limits live in memory.
+
+## Develop
 
 Needs JDK 21, Node 20+, and Docker.
 

@@ -1,8 +1,11 @@
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { api } from "./api";
 
-/** The signed-in account ({ id, email }), or null. */
+/** The signed-in account ({ id, email, readOnly }), or null. */
 export const account = ref(null);
+
+/** False in the demo, where the server refuses every change. */
+export const canEdit = computed(() => account.value?.readOnly === false);
 
 let checked = false;
 
@@ -24,6 +27,11 @@ export async function ensureChecked() {
 
 export async function login(email, password) {
   await api.login(email, password);
+  await refresh();
+}
+
+export async function loginAsDemo() {
+  await api.loginAsDemo();
   await refresh();
 }
 

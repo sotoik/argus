@@ -50,7 +50,7 @@ public final class AuthRateLimitFilter extends OncePerRequestFilter {
 			return null;
 		}
 		return switch (request.getRequestURI().substring(request.getContextPath().length())) {
-			case "/api/auth/login" -> logins;
+			case "/api/auth/login", "/api/auth/demo" -> logins;
 			case "/api/auth/signup" -> signups;
 			default -> null;
 		};

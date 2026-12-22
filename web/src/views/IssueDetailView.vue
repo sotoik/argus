@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import { api, timeAgo } from "../api";
+import { canEdit } from "../auth";
 
 const props = defineProps({ issueId: { type: String, required: true } });
 
@@ -51,9 +52,11 @@ onMounted(load);
       </div>
       <div class="actions">
         <span class="badge" :class="issue.status.toLowerCase()">{{ issue.status.toLowerCase() }}</span>
-        <button v-if="issue.status !== 'RESOLVED'" type="button" class="primary" @click="setStatus('RESOLVED')">Resolve</button>
-        <button v-if="issue.status !== 'IGNORED'" type="button" @click="setStatus('IGNORED')">Ignore</button>
-        <button v-if="issue.status !== 'UNRESOLVED'" type="button" @click="setStatus('UNRESOLVED')">Reopen</button>
+        <template v-if="canEdit">
+          <button v-if="issue.status !== 'RESOLVED'" type="button" class="primary" @click="setStatus('RESOLVED')">Resolve</button>
+          <button v-if="issue.status !== 'IGNORED'" type="button" @click="setStatus('IGNORED')">Ignore</button>
+          <button v-if="issue.status !== 'UNRESOLVED'" type="button" @click="setStatus('UNRESOLVED')">Reopen</button>
+        </template>
       </div>
     </div>
 

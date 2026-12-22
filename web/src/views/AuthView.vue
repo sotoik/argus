@@ -1,7 +1,8 @@
 <script setup>
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { login, signup } from "../auth";
+import { api } from "../api";
+import { login, loginAsDemo, signup } from "../auth";
 
 const props = defineProps({ mode: { type: String, required: true } });
 
@@ -12,20 +13,24 @@ const email = ref("");
 const password = ref("");
 const error = ref("");
 const busy = ref(false);
+const options = ref({ signup: true, demo: false });
 const isSignup = computed(() => props.mode === "signup");
 
 const MESSAGES = {
   400: "Check the email address, and use a password of 10 to 72 characters.",
   401: "Wrong email or password.",
   429: "Too many attempts. Wait a while, then try again.",
+  403: "Sign-up is closed on this server.",
   409: "That email already has an account. Log in instead.",
 };
 
-async function submit() {
+const submit = () => enter(() => (isSignup.value ? signup : login)(email.value, password.value));
+
+async function enter(signIn) {
   error.value = "";
   busy.value = true;
   try {
-    await (isSignup.value ? signup : login)(email.value, password.value);
+    await signIn();
     const next = String(route.query.next ?? "/");
     // Only follow `next` to a page of this dashboard.
     await router.replace(router.resolve(next).matched.length ? next : "/");
@@ -36,12 +41,23 @@ async function submit() {
   }
 }
 
+onMounted(async () => {
+  try {
+    options.value = await api.authOptions();
+  } catch {
+    // Server unreachable: logging in shows the error.
+  }
+});
 watch(() => props.mode, () => (error.value = ""));
 </script>
 
 <template>
   <section class="auth">
     <h1>{{ isSignup ? "Create your account" : "Log in" }}</h1>
+    <div v-if="options.demo && !isSignup" class="auth-demo">
+      <button type="button" class="primary" :disabled="busy" @click="enter(loginAsDemo)">Explore the demo</button>
+      <small class="muted">Sample data, read-only. No account needed.</small>
+    </div>
     <form @submit.prevent="submit">
       <label>
         Email
@@ -62,7 +78,7 @@ watch(() => props.mode, () => (error.value = ""));
       <p v-if="error" class="error" role="alert">{{ error }}</p>
       <button type="submit" class="primary" :disabled="busy">{{ isSignup ? "Sign up" : "Log in" }}</button>
     </form>
-    <p class="muted">
+    <p v-if="isSignup || options.signup" class="muted">
       <template v-if="isSignup">
         Already have an account? <RouterLink :to="{ path: '/login', query: route.query }">Log in</RouterLink>
       </template>

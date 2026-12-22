@@ -13,7 +13,8 @@
 </head>
 <body>
   <h1>Argus SDK demo</h1>
-  <p>Build the SDK first (<code>npm run build</code> in <code>sdk/</code>), paste a DSN from the dashboard, then break things.</p>
+  <!-- From a checkout, run `npm run build` in sdk/ first. The dashboard links here with ?dsn= filled in. -->
+  <p>Paste a DSN from the dashboard, start reporting, then break things.</p>
 
   <label for="dsn">DSN</label>
   <input id="dsn" placeholder="http://<key>@localhost:8080/1">
@@ -31,7 +32,8 @@
   <script>
     const dsnInput = document.getElementById("dsn");
     const status = document.getElementById("status");
-    dsnInput.value = localStorage.getItem("argus-demo-dsn") || "";
+    const linkedDsn = new URLSearchParams(location.search).get("dsn");
+    dsnInput.value = linkedDsn || localStorage.getItem("argus-demo-dsn") || "";
 
     document.getElementById("start").addEventListener("click", () => {
       try {
@@ -44,6 +46,10 @@
       document.getElementById("actions").hidden = false;
       status.textContent = "Reporting is on.";
     });
+
+    if (linkedDsn) {
+      document.getElementById("start").click();
+    }
 
     function renderProfile(user) {
       return user.profile.name; // user is undefined: TypeError

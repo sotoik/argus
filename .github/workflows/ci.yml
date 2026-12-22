@@ -55,3 +55,14 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Builds the image, starts it with a database and waits until it answers.
+      - run: docker compose --profile demo up --build --detach
+      - run: curl --silent --fail --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/actuator/health
+      - run: curl --silent --fail http://localhost:8080/login | grep "<title>Argus"
+      - if: failure()
+        run: docker compose --profile demo logs app

@@ -34,6 +34,8 @@ export const api = {
   me: () => request("/auth/me"),
   signup: (email, password) =>
     request("/auth/signup", { method: "POST", body: JSON.stringify({ email, password }) }),
+  authOptions: () => request("/auth/options"),
+  loginAsDemo: () => request("/auth/demo", { method: "POST" }),
   login: (email, password) =>
     request("/auth/login", { method: "POST", body: new URLSearchParams({ email, password }) }),
   logout: () => request("/auth/logout", { method: "POST" }),
@@ -57,9 +59,16 @@ export const api = {
 };
 
 /** The string a site pastes into Argus.init(). Mirrors parseDsn() in the SDK. */
-export function dsnFor(project, serverUrl = import.meta.env.VITE_INGEST_URL || "http://localhost:8080") {
-  const url = new URL(serverUrl);
+export function dsnFor(project) {
+  // The built dashboard is served by the server itself; in development the server has its own port.
+  const sameServer = import.meta.env.DEV ? "http://localhost:8080" : window.location.origin;
+  const url = new URL(import.meta.env.VITE_INGEST_URL || sameServer);
   return `${url.protocol}//${project.publicKey}@${url.host}/${project.id}`;
+}
+
+/** The SDK's example page with the DSN filled in. Only the built dashboard has it next to it. */
+export function testPageFor(project) {
+  return import.meta.env.DEV ? null : `/sdk/examples/index.html?dsn=${encodeURIComponent(dsnFor(project))}`;
 }
 
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });

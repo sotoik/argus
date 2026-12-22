@@ -20,10 +20,13 @@ async function signOut() {
       Argus
     </RouterLink>
     <div v-if="account" class="account">
-      <span>{{ account.email }}</span>
+      <span>{{ account.readOnly ? "Demo" : account.email }}</span>
       <button type="button" @click="signOut">Log out</button>
     </div>
   </header>
+  <p v-if="account?.readOnly" class="demo-note">
+    This is a read-only demo with sample data. It resets every 30 minutes.
+  </p>
   <main class="page">
     <RouterView />
   </main>

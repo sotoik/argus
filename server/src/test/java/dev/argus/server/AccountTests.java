@@ -142,6 +142,15 @@ class AccountTests {
 	}
 
 	@Test
+	void demoLoginIsOffUnlessEnabled() throws Exception {
+		mvc.perform(get("/api/auth/options")).andExpect(jsonPath("$.demo").value(false));
+
+		Cookie csrf = csrfCookie();
+		mvc.perform(post("/api/auth/demo").cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue()))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
 	void changesWithoutTheCsrfTokenAreRejected() throws Exception {
 		signup(email, PASSWORD).andExpect(status().isCreated());
 
