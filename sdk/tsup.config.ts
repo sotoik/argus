@@ -4,12 +4,12 @@ import { defineConfig } from "tsup";
 //   index.js        ES module, for bundlers (import ... from "argus-sdk")
 //   index.cjs       CommonJS, for require()
 //   index.global.js one file for a <script> tag, exposes window.Argus
-//   index.d.ts      the types, so users of the package get autocomplete
-export default defineConfig({
-  entry: ["src/index.ts"],
-  format: ["esm", "cjs", "iife"],
-  globalName: "Argus",
-  dts: true,
-  clean: true,
-  sourcemap: true,
-});
+//   vite.js, .cjs   the Vite plugin (import ... from "argus-sdk/vite"), runs in Node
+//   *.d.ts          the types, so users of the package get autocomplete
+//
+// The build script empties dist/ first. `clean` would do it once per entry
+// below, while the other one is already writing.
+export default defineConfig([
+  { entry: ["src/index.ts", "src/vite.ts"], format: ["esm", "cjs"], dts: true, sourcemap: true, splitting: false },
+  { entry: ["src/index.ts"], format: ["iife"], globalName: "Argus", sourcemap: true },
+]);

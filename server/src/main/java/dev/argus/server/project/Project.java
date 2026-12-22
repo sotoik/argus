@@ -28,6 +28,10 @@ public class Project {
 	@Column(name = "owner_id", updatable = false)
 	private Long ownerId;
 
+	/** Read only here; SourceMapStore changes it. No getter for the hash itself. */
+	@Column(name = "upload_key_hash", insertable = false, updatable = false)
+	private String uploadKeyHash;
+
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt = Instant.now();
 
@@ -54,6 +58,10 @@ public class Project {
 
 	public String getPublicKey() {
 		return publicKey;
+	}
+
+	public boolean isUploadKeySet() {
+		return uploadKeyHash != null;
 	}
 
 	public Instant getCreatedAt() {

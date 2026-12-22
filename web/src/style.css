@@ -109,7 +109,14 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 .confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; padding: 10px; border: 1px solid var(--error); border-radius: 6px; }
 .confirm span { flex: 1; min-width: 200px; }
 button.danger { border-color: var(--error); color: var(--error); font-weight: 600; }
-.test-page { display: inline-block; margin-top: 10px; font-size: 13px; }
+.card-links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; font-size: 13px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+.panel > :first-child { margin-top: 0; }
+.panel > :last-child { margin-bottom: 0; }
+.snippet { margin: 0; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+.data-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); font-size: 13.5px; }
+.data-table th, .data-table td { padding: 8px 14px; text-align: left; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.data-table th { border-top: 0; color: var(--muted); font-size: 12px; font-weight: 600; }
 .dsn { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
 .dsn code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 7px 10px; background: var(--bg); border-radius: 6px; }
 

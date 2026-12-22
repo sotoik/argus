@@ -67,6 +67,7 @@ export interface AutoBreadcrumbs {
 export interface InitOptions {
   /** Copied from the project page in the dashboard, e.g. "http://<key>@localhost:8080/1". */
   dsn: string;
+  /** Default: the release given to the Vite plugin, if the site is built with it. */
   release?: string;
   environment?: string;
   tags?: Record<string, string>;

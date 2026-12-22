@@ -118,7 +118,10 @@ onMounted(load);
         <code>{{ dsnFor(project) }}</code>
         <button type="button" @click="copy(project)">{{ copiedId === project.id ? "Copied" : "Copy DSN" }}</button>
       </div>
-      <a v-if="testPageFor(project)" :href="testPageFor(project)" target="_blank" class="test-page">Send test errors to this project</a>
+      <p class="card-links">
+        <RouterLink :to="`/projects/${project.id}/sourcemaps`">Source maps</RouterLink>
+        <a v-if="testPageFor(project)" :href="testPageFor(project)" target="_blank">Send test errors to this project</a>
+      </p>
     </li>
   </ul>
 </template>

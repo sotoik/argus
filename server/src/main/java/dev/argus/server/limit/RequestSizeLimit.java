@@ -21,7 +21,8 @@ public class RequestSizeLimit implements WebMvcConfigurer, HandlerInterceptor {
 
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {
-		registry.addInterceptor(this).addPathPatterns("/api/**");
+		registry.addInterceptor(this).addPathPatterns("/api/**")
+				.excludePathPatterns("/api/sourcemaps/**"); // has its own, larger limit
 	}
 
 	@Override

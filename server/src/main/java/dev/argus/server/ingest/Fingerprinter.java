@@ -1,12 +1,9 @@
 package dev.argus.server.ingest;
 
+import dev.argus.server.common.Sha256;
 import dev.argus.server.event.EventPayload.ExceptionInfo;
 import dev.argus.server.event.EventPayload.Frame;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
 import java.util.List;
 
 /**
@@ -40,11 +37,11 @@ public final class Fingerprinter {
 					.append('@')
 					.append(normalizeFile(frame.file())));
 		}
-		return sha256(input.toString());
+		return Sha256.hex(input.toString());
 	}
 
 	/** Drops the origin and query string: the same file served from two hosts is still the same file. */
-	static String normalizeFile(String file) {
+	public static String normalizeFile(String file) {
 		if (file == null || file.isBlank()) {
 			return "?";
 		}
@@ -64,15 +61,5 @@ public final class Fingerprinter {
 			return b;
 		}
 		return b < 0 ? a : Math.min(a, b);
-	}
-
-	private static String sha256(String input) {
-		try {
-			MessageDigest digest = MessageDigest.getInstance("SHA-256");
-			return HexFormat.of().formatHex(digest.digest(input.getBytes(StandardCharsets.UTF_8)));
-		}
-		catch (NoSuchAlgorithmException e) {
-			throw new IllegalStateException("SHA-256 is required by every Java runtime", e);
-		}
 	}
 }

@@ -4,6 +4,7 @@ import { account, ensureChecked } from "./auth";
 import AuthView from "./views/AuthView.vue";
 import ProjectsView from "./views/ProjectsView.vue";
 import IssuesView from "./views/IssuesView.vue";
+import SourceMapsView from "./views/SourceMapsView.vue";
 import IssueDetailView from "./views/IssueDetailView.vue";
 
 export const router = createRouter({
@@ -13,6 +14,7 @@ export const router = createRouter({
     { path: "/signup", component: AuthView, props: { mode: "signup" }, meta: { public: true } },
     { path: "/", component: ProjectsView },
     { path: "/projects/:projectId", component: IssuesView, props: true },
+    { path: "/projects/:projectId/sourcemaps", component: SourceMapsView, props: true },
     { path: "/issues/:issueId", component: IssueDetailView, props: true },
   ],
 });

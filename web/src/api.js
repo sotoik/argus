@@ -45,6 +45,9 @@ export const api = {
   renameProject: (projectId, name) =>
     request(`/projects/${projectId}`, { method: "PATCH", body: JSON.stringify({ name }) }),
   deleteProject: (projectId) => request(`/projects/${projectId}`, { method: "DELETE" }),
+  /** Returns { key }. It cannot be read again later. */
+  createUploadKey: (projectId) => request(`/projects/${projectId}/upload-key`, { method: "POST" }),
+  listSourceMaps: (projectId) => request(`/projects/${projectId}/sourcemaps`),
   /** Returns { items, total, page, size }. Pages count from 0. */
   listIssues: (projectId, { status, q, page }) => {
     const params = new URLSearchParams({ page });

@@ -37,6 +37,30 @@ receives a new event is reopened.
 
 See `server/src/main/java/dev/argus/server/ingest/Fingerprinter.java`.
 
+### Source maps
+
+Production code is minified, so a crash is reported at a place like
+`index-_7tXHWEg.js:2:2792`. The Vite plugin sends the source maps of every production
+build to Argus, which can use them to find the original file and line.
+
+```js
+// vite.config.js
+import { argusSourcemaps } from "argus-sdk/vite";
+
+export default defineConfig({
+  plugins: [argusSourcemaps({ dsn: "http://<key>@localhost:8080/1", release: "1.4.2" })],
+});
+```
+
+Create an upload key on the project's **Source maps** page and set it as `ARGUS_UPLOAD_KEY`
+where the site is built. Unlike the key in the DSN, this one is secret.
+
+- The maps are deleted after the upload, so your source code does not end up on your public
+  site. If you set `build.sourcemap` yourself, the plugin leaves them alone.
+- The SDK takes the release from the plugin, so it is set in one place. Change it with every deploy.
+- Without a key, or when Argus cannot be reached, the build still succeeds and prints a warning.
+- Argus keeps the maps of the last 10 releases of each project.
+
 ## Flood protection
 
 One broken page can throw thousands of errors a minute, so there is a limit on both sides.
@@ -47,7 +71,8 @@ One broken page can throw thousands of errors a minute, so there is a limit on b
 | Server | 300 events a minute per project                                | `ARGUS_LIMITS_INGESTPERMINUTE`        |
 | Server | 20 logins per 15 minutes and address                           | `ARGUS_LIMITS_LOGINSPER15MINUTES`     |
 | Server | 10 sign-ups an hour per address                                | `ARGUS_LIMITS_SIGNUPSPERHOUR`         |
-| Server | 256 KB per request                                             | -                                     |
+| Server | 256 KB per request, 20 MB per source map                       | -                                     |
+| Server | 200 MB of source maps per project, compressed                  | `ARGUS_LIMITS_SOURCEMAPMEGABYTESPERPROJECT` |
 
 Over a limit the server answers `429` with `Retry-After`, and the SDK stays quiet for
 that long. Skipped events are not counted, so during a flood an issue's event count is
@@ -167,7 +192,7 @@ cd sdk && npm test
 
 ## API
 
-Everything except ingest, sign-up and login needs a session. Requests that change
+Everything except ingest, source map uploads, sign-up and login needs a session. Requests that change
 something also need the `XSRF-TOKEN` cookie repeated in an `X-XSRF-TOKEN` header.
 
 | Method | Path                                  | Purpose                                   |
@@ -184,6 +209,9 @@ something also need the `XSRF-TOKEN` cookie repeated in an `X-XSRF-TOKEN` header
 | DELETE | `/api/projects/{id}`                  | Delete with all its issues and events     |
 | GET    | `/api/projects/{id}/issues`           | Issues, newest activity first. Optional: `status`, `q` (search), `page` (from 0), `size` (max 100) |
 | GET    | `/api/issues/{id}`                    | One issue                                 |
+| POST   | `/api/projects/{id}/upload-key`       | New upload key, replaces the old one      |
+| GET    | `/api/projects/{id}/sourcemaps`       | Releases with uploaded source maps        |
+| PUT    | `/api/sourcemaps/{projectId}?release=&file=` | Used by the Vite plugin. Header `X-Argus-Upload-Key`. |
 | PATCH  | `/api/issues/{id}`                    | Set status: `UNRESOLVED`, `RESOLVED`, `IGNORED` |
 | GET    | `/api/issues/{id}/events`             | Latest 50 events of an issue              |
 
@@ -192,5 +220,5 @@ something also need the `XSRF-TOKEN` cookie repeated in an `X-XSRF-TOKEN` header
 - **Password reset and email verification.** Both need an email service.
 - **Teams.** A project belongs to one account and cannot be shared yet.
 - **Queue** between ingest and processing. Ingest writes to the database directly for now.
-- **Source maps.** Stack traces from minified bundles show minified names.
+- **Reading source maps.** They are uploaded and stored, but stack traces still show minified names.
 - **Alerts**, live event stream, event retention.

@@ -8,6 +8,10 @@ export type { AutoBreadcrumbs, Breadcrumb, EventPayload, ExceptionInfo, Frame, I
 export { parseStack } from "./stack";
 export { parseDsn } from "./dsn";
 
+/** Filled in by the Vite plugin (see vite.ts). Does not exist in other builds. */
+declare const __ARGUS_RELEASE__: string | undefined;
+const BUILT_RELEASE = typeof __ARGUS_RELEASE__ === "string" ? __ARGUS_RELEASE__ : undefined;
+
 const DEFAULT_MAX_BREADCRUMBS = 30;
 
 // The server refuses an event with anything longer, so cut it here rather than lose the event.
@@ -104,7 +108,7 @@ function send(exception: ExceptionInfo, level: Level): void {
     timestamp: new Date().toISOString(),
     level,
     platform: "browser",
-    release: client.options.release,
+    release: client.options.release ?? BUILT_RELEASE,
     environment: client.options.environment,
     exception,
     breadcrumbs: [...client.breadcrumbs],

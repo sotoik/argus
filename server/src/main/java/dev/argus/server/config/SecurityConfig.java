@@ -29,14 +29,15 @@ public class SecurityConfig {
 	}
 
 	/**
-	 * Ingest is called by the SDK from other websites. It has no login, cookies or
-	 * CSRF token; IngestController checks the project key instead.
+	 * Called by the SDK from other websites, and by the builds that upload source maps.
+	 * There is no login, cookie or CSRF token; the controllers check the project's keys.
+	 * Only ingest is open to browsers on other origins (see CorsConfig).
 	 */
 	@Bean
 	@Order(1)
-	SecurityFilterChain ingest(HttpSecurity http) throws Exception {
+	SecurityFilterChain projectKeys(HttpSecurity http) throws Exception {
 		return http
-				.securityMatcher("/api/ingest/**")
+				.securityMatcher("/api/ingest/**", "/api/sourcemaps/**")
 				.cors(Customizer.withDefaults()) // the rules in CorsConfig
 				.csrf(AbstractHttpConfigurer::disable)
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
