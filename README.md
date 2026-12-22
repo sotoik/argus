@@ -6,7 +6,7 @@ them into issues, and a dashboard shows what is breaking and how often.
 ```
  browser page                server (Spring Boot)                dashboard (Vue)
 ┌──────────────┐  POST    ┌─────────────────────────┐   GET    ┌───────────────┐
-│ argus-sdk│ ───────► │ ingest → fingerprint →  │ ◄─────── │ issues, stack │
+│ argus-sdk    │ ───────► │ ingest → fingerprint →  │ ◄─────── │ issues, stack │
 │ (TypeScript) │  event   │ upsert issue, add event │   /api   │ traces, status│
 └──────────────┘          └───────────┬─────────────┘          └───────────────┘
                                       │
