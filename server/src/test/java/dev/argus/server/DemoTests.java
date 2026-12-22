@@ -77,6 +77,23 @@ class DemoTests {
 	}
 
 	@Test
+	void theNewestSampleHasATranslatedStackTrace() throws Exception {
+		MockHttpSession session = visitor();
+		long projectId = project(session).get("id").asLong();
+		long issueId = json.readTree(mvc.perform(get("/api/projects/{id}/issues", projectId).session(session))
+				.andExpect(jsonPath("$.items[0].culprit").value("renderSummary (src/checkout.js)"))
+				.andReturn().getResponse().getContentAsString()).get("items").get(0).get("id").asLong();
+
+		mvc.perform(get("/api/issues/{id}/events", issueId).session(session))
+				.andExpect(jsonPath("$[0].payload.exception.frames[0].function").value("a"))
+				.andExpect(jsonPath("$[0].originalFrames[0].code").value("const total = cart.summary.total;"))
+				.andExpect(jsonPath("$[0].originalFrames[1].function").value("updateCart"))
+				.andExpect(jsonPath("$[0].originalFrames[2].file").value("src/main.js"));
+		mvc.perform(get("/api/projects/{id}/sourcemaps", projectId).session(session))
+				.andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].release").value("2.4.0"));
+	}
+
+	@Test
 	void visitorCannotChangeAnything() throws Exception {
 		MockHttpSession session = visitor();
 		long projectId = project(session).get("id").asLong();
@@ -89,6 +106,7 @@ class DemoTests {
 		mvc.perform(patch("/api/issues/{id}", issueId).session(session)
 				.contentType(MediaType.APPLICATION_JSON).content("{\"status\": \"RESOLVED\"}"))
 				.andExpect(status().isForbidden());
+		mvc.perform(post("/api/projects/{id}/upload-key", projectId).session(session)).andExpect(status().isForbidden());
 		mvc.perform(delete("/api/projects/{id}", projectId).session(session)).andExpect(status().isForbidden());
 	}
 

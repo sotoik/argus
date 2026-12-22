@@ -12,6 +12,24 @@ const error = ref("");
 
 const event = computed(() => events.value[selected.value]);
 
+/** Stays as chosen while going through the events. */
+const showMinified = ref(false);
+const translated = computed(() => event.value?.originalFrames != null);
+
+/** The lines of the stack trace to show. In the original view, a frame without a source map stays as reported. */
+const frames = computed(() => {
+  const reported = event.value?.payload.exception.frames ?? [];
+  if (!translated.value || showMinified.value) {
+    return reported.map((frame) => ({ ...frame, note: "" }));
+  }
+  return reported.map((frame, index) => {
+    const original = event.value.originalFrames[index];
+    if (!original) return { ...frame, note: "no source map" };
+    const isMinifiedName = !original.functionKnown && original.function && !original.function.includes("<anonymous>");
+    return { ...original, note: isMinifiedName ? "minified name" : "" };
+  });
+});
+
 async function load() {
   try {
     [issue.value, events.value] = await Promise.all([api.getIssue(props.issueId), api.listEvents(props.issueId)]);
@@ -73,12 +91,20 @@ onMounted(load);
         <button type="button" :disabled="selected === events.length - 1" @click="selected++">Older</button>
       </div>
 
-      <h2>Stack trace</h2>
-      <p v-if="!event.payload.exception.frames?.length" class="muted">This event has no stack trace.</p>
+      <div class="section-head">
+        <h2>Stack trace</h2>
+        <div v-if="translated" class="tabs" role="group" aria-label="Stack trace version">
+          <button type="button" :class="{ active: !showMinified }" :aria-pressed="!showMinified" @click="showMinified = false">Original</button>
+          <button type="button" :class="{ active: showMinified }" :aria-pressed="showMinified" @click="showMinified = true">Minified</button>
+        </div>
+      </div>
+      <p v-if="!frames.length" class="muted">This event has no stack trace.</p>
       <ol v-else class="frames">
-        <li v-for="(frame, index) in event.payload.exception.frames" :key="index">
+        <li v-for="(frame, index) in frames" :key="index">
           <span class="frame-fn">{{ frame.function || "(anonymous)" }}</span>
           <span class="frame-file">{{ location(frame) }}</span>
+          <span v-if="frame.note" class="frame-note">{{ frame.note }}</span>
+          <code v-if="frame.code" class="frame-code">{{ frame.code }}</code>
         </li>
       </ol>
 

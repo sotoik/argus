@@ -49,7 +49,8 @@ nt  index-CG_RRwTd.js:2:2826   →   submitOrder      src/checkout.js:7   const 
 ```
 
 Translated errors are grouped by the original places, so a bug stays one issue across deploys
-even though every build has new file names and minified names.
+even though every build has new file names and minified names. The issue page shows the original
+stack trace, with a switch to the minified one.
 
 ```js
 // vite.config.js
@@ -235,5 +236,4 @@ something also need the `XSRF-TOKEN` cookie repeated in an `X-XSRF-TOKEN` header
 - **Password reset and email verification.** Both need an email service.
 - **Teams.** A project belongs to one account and cannot be shared yet.
 - **Queue** between ingest and processing. Ingest writes to the database directly for now.
-- **Original stack traces in the dashboard.** The API returns them (`originalFrames`), but an issue's page still shows the minified ones.
 - **Alerts**, live event stream, event retention.

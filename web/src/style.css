@@ -79,6 +79,9 @@ code { font-family: var(--mono); font-size: 0.9em; }
 h1 { font-size: 22px; margin: 0 0 16px; line-height: 1.3; overflow-wrap: anywhere; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 32px 0 10px; }
 
+.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin: 26px 0 8px; }
+.section-head h2 { margin: 0; }
+
 .muted { color: var(--muted); }
 .error { color: var(--error); }
 .empty { color: var(--muted); padding: 32px; text-align: center; border: 1px dashed var(--border); border-radius: 8px; }
@@ -164,6 +167,8 @@ h1 .level { margin-right: 10px; vertical-align: middle; }
 .frames li:first-child .frame-fn { color: var(--accent); }
 .frame-fn { font-weight: 600; }
 .frame-file { color: var(--muted); overflow-wrap: anywhere; }
+.frame-note { margin-left: auto; color: var(--muted); font: 12px/1.7 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.frame-code { flex-basis: 100%; min-width: 0; overflow-x: auto; white-space: pre; padding: 5px 10px; background: var(--bg); border-radius: 6px; font-size: 1em; }
 
 .crumb-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; font-size: 13.5px; }
 .crumb-table td { padding: 7px 14px; border-top: 1px solid var(--border); vertical-align: top; }

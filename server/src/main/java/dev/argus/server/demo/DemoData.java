@@ -6,15 +6,19 @@ import dev.argus.server.event.EventPayload.ExceptionInfo;
 import dev.argus.server.event.EventPayload.Frame;
 import dev.argus.server.event.EventPayload.RequestInfo;
 import dev.argus.server.ingest.IngestService;
+import dev.argus.server.sourcemap.SourceMapStore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.EventListener;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.security.SecureRandom;
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -40,12 +44,18 @@ public class DemoData {
 
 	private static final String FILE = "https://shop.example/assets/";
 
+	/** A real build of a tiny shop. The first sample is what the browser reports when it crashes. */
+	private static final String BUILT_FILE = "main-CkWirJtb.js";
+	private static final String BUILT_RELEASE = "2.4.0";
+
 	private final JdbcClient jdbc;
+	private final SourceMapStore sourceMaps;
 	private final IngestService ingest;
 	private final TransactionTemplate transaction;
 
-	public DemoData(JdbcClient jdbc, IngestService ingest, TransactionTemplate transaction) {
+	public DemoData(JdbcClient jdbc, SourceMapStore sourceMaps, IngestService ingest, TransactionTemplate transaction) {
 		this.jdbc = jdbc;
+		this.sourceMaps = sourceMaps;
 		this.ingest = ingest;
 		this.transaction = transaction;
 	}
@@ -57,8 +67,18 @@ public class DemoData {
 		transaction.executeWithoutResult(status -> {
 			long projectId = projectOf(demoAccount());
 			jdbc.sql("DELETE FROM issues WHERE project_id = :id").param("id", projectId).update();
+			sourceMaps.save(projectId, BUILT_RELEASE, "/assets/" + BUILT_FILE, sourceMap()); // before the errors
 			SAMPLES.forEach(sample -> store(projectId, sample));
 		});
+	}
+
+	private static byte[] sourceMap() {
+		try {
+			return new ClassPathResource("demo/" + BUILT_FILE + ".map").getContentAsByteArray();
+		}
+		catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	private long demoAccount() {
@@ -131,10 +151,10 @@ public class DemoData {
 	}
 
 	private static final List<Sample> SAMPLES = List.of(
-			new Sample("UNRESOLVED", "error", 24, Duration.ofMinutes(6), Duration.ofMinutes(47), "2.4.0", "/checkout",
+			new Sample("UNRESOLVED", "error", 24, Duration.ofMinutes(6), Duration.ofMinutes(47), BUILT_RELEASE, "/checkout",
 					"TypeError", "Cannot read properties of undefined (reading 'total')",
-					List.of(frame("renderSummary", "checkout.js", 118, 31), frame("updateCart", "checkout.js", 64, 5),
-							frame("onQuantityChange", "cart.js", 27, 9)),
+					List.of(frame("a", BUILT_FILE, 1, 126), frame("c", BUILT_FILE, 1, 254),
+							frame("HTMLInputElement.<anonymous>", BUILT_FILE, 1, 509)),
 					List.of("navigation: /cart -> /checkout", "ui.click: button \"Change quantity\"", "http: GET /api/cart 200")),
 			new Sample("UNRESOLVED", "error", 11, Duration.ofMinutes(38), Duration.ofHours(5), "2.4.0", "/checkout",
 					"PaymentError", "Payment service timed out after 30000 ms",
