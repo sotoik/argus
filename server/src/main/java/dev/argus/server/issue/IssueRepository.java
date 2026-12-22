@@ -6,8 +6,16 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
+import java.util.Optional;
 
 public interface IssueRepository extends JpaRepository<Issue, Long> {
+
+	@Query("""
+			SELECT i FROM Issue i
+			WHERE i.id = :id
+			  AND i.projectId IN (SELECT p.id FROM Project p WHERE p.ownerId = :ownerId)
+			""")
+	Optional<Issue> findOwned(Long id, Long ownerId);
 
 	/** {@code pattern} is a lower-case LIKE pattern with {@code !} as its escape character. */
 	@Query("""

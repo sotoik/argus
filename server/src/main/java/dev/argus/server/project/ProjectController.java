@@ -1,10 +1,11 @@
 package dev.argus.server.project;
 
+import dev.argus.server.account.Account;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +22,7 @@ import java.security.SecureRandom;
 import java.util.HexFormat;
 import java.util.List;
 
+/** Every method works on the signed-in person's own projects. Someone else's project is a 404, as if it did not exist. */
 @RestController
 @RequestMapping("/api/projects")
 public class ProjectController {
@@ -37,25 +39,26 @@ public class ProjectController {
 	}
 
 	@GetMapping
-	public List<Project> list() {
-		return projects.findAll(Sort.by("id"));
+	public List<Project> list(@AuthenticationPrincipal Account account) {
+		return projects.findByOwnerIdOrderById(account.id());
 	}
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public Project create(@Valid @RequestBody ProjectRequest request) {
-		return projects.save(new Project(request.name().trim(), newPublicKey()));
+	public Project create(@AuthenticationPrincipal Account account, @Valid @RequestBody ProjectRequest request) {
+		return projects.save(new Project(account.id(), request.name().trim(), newPublicKey()));
 	}
 
 	@GetMapping("/{id}")
-	public Project get(@PathVariable Long id) {
-		return find(id);
+	public Project get(@AuthenticationPrincipal Account account, @PathVariable Long id) {
+		return find(account, id);
 	}
 
 	@PatchMapping("/{id}")
 	@Transactional
-	public Project rename(@PathVariable Long id, @Valid @RequestBody ProjectRequest request) {
-		Project project = find(id);
+	public Project rename(@AuthenticationPrincipal Account account, @PathVariable Long id,
+			@Valid @RequestBody ProjectRequest request) {
+		Project project = find(account, id);
 		project.setName(request.name().trim());
 		return project;
 	}
@@ -64,12 +67,12 @@ public class ProjectController {
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
-	public void delete(@PathVariable Long id) {
-		projects.delete(find(id));
+	public void delete(@AuthenticationPrincipal Account account, @PathVariable Long id) {
+		projects.delete(find(account, id));
 	}
 
-	private Project find(Long id) {
-		return projects.findById(id)
+	private Project find(Account account, Long id) {
+		return projects.findByIdAndOwnerId(id, account.id())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
 	}
 

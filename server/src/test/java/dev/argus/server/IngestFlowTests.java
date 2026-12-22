@@ -3,12 +3,12 @@ package dev.argus.server;
 import dev.argus.server.ingest.IngestController;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import dev.argus.server.account.AccountStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -50,6 +50,9 @@ class IngestFlowTests {
 	private WebApplicationContext context;
 
 	@Autowired
+	private AccountStore accounts;
+
+	@Autowired
 	private ObjectMapper json;
 
 	private MockMvc mvc;
@@ -58,7 +61,7 @@ class IngestFlowTests {
 
 	@BeforeEach
 	void createProject() throws Exception {
-		mvc = MockMvcBuilders.webAppContextSetup(context).build();
+		mvc = TestAccounts.signedInMvc(context, accounts);
 		JsonNode project = json.readTree(mvc.perform(post("/api/projects")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"name\": \"demo\"}"))

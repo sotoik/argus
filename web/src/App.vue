@@ -1,3 +1,15 @@
+<script setup>
+import { useRouter } from "vue-router";
+import { account, logout } from "./auth";
+
+const router = useRouter();
+
+async function signOut() {
+  await logout();
+  router.push("/login");
+}
+</script>
+
 <template>
   <header class="topbar">
     <RouterLink to="/" class="brand">
@@ -7,6 +19,10 @@
       </svg>
       Argus
     </RouterLink>
+    <div v-if="account" class="account">
+      <span>{{ account.email }}</span>
+      <button type="button" @click="signOut">Log out</button>
+    </div>
   </header>
   <main class="page">
     <RouterView />

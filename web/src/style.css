@@ -43,6 +43,10 @@ a { color: inherit; }
 code { font-family: var(--mono); font-size: 0.9em; }
 
 .topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
   padding: 12px 24px;
@@ -56,6 +60,16 @@ code { font-family: var(--mono); font-size: 0.9em; }
   text-decoration: none;
 }
 .brand svg { color: var(--accent); }
+
+.account { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 13px; color: var(--muted); }
+.account span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.auth { max-width: 360px; margin: 48px auto 0; }
+.auth form { display: flex; flex-direction: column; gap: 14px; }
+.auth label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+.auth input { font-size: 15px; font-weight: 400; }
+.auth small { color: var(--muted); font-weight: 400; }
+.auth .error { margin: 0; }
 
 .page { max-width: 980px; margin: 0 auto; padding: 28px 24px 64px; }
 

@@ -2,6 +2,7 @@ package dev.argus.server;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import dev.argus.server.account.AccountStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
@@ -9,7 +10,6 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -31,6 +31,9 @@ class DashboardApiTests {
 	private WebApplicationContext context;
 
 	@Autowired
+	private AccountStore accounts;
+
+	@Autowired
 	private ObjectMapper json;
 
 	@Autowired
@@ -42,7 +45,7 @@ class DashboardApiTests {
 
 	@BeforeEach
 	void createProject() throws Exception {
-		mvc = MockMvcBuilders.webAppContextSetup(context).build();
+		mvc = TestAccounts.signedInMvc(context, accounts);
 		project = newProject("shop");
 		projectId = project.get("id").asLong();
 	}

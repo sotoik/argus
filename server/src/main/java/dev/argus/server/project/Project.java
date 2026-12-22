@@ -24,13 +24,18 @@ public class Project {
 	@Column(name = "public_key", nullable = false, unique = true)
 	private String publicKey;
 
+	/** Who can see the project. Has no getter, so it stays out of API responses. */
+	@Column(name = "owner_id", updatable = false)
+	private Long ownerId;
+
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt = Instant.now();
 
 	protected Project() {
 	}
 
-	public Project(String name, String publicKey) {
+	public Project(long ownerId, String name, String publicKey) {
+		this.ownerId = ownerId;
 		this.name = name;
 		this.publicKey = publicKey;
 	}

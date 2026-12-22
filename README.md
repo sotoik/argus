@@ -37,6 +37,17 @@ receives a new event is reopened.
 
 See `server/src/main/java/dev/argus/server/ingest/Fingerprinter.java`.
 
+## Accounts
+
+Anyone can sign up, and each account sees only its own projects. Someone else's
+project or issue answers 404, exactly like one that does not exist.
+
+- Passwords are hashed with BCrypt. The dashboard uses a session cookie and a CSRF token.
+- The ingest endpoint needs no login: the SDK runs in visitors' browsers and
+  identifies its project with the public key from the DSN.
+- Sessions live in memory, so restarting the server signs everyone out.
+- Projects created before accounts existed go to the first person who signs up.
+
 ## Run it
 
 Needs JDK 21, Node 20+, and Docker.
@@ -51,7 +62,7 @@ cd sdk && npm install && npm run build
 
 Then:
 
-1. Open http://localhost:5173, create a project, copy its DSN.
+1. Open http://localhost:5173, sign up, create a project, copy its DSN.
 2. Open `sdk/examples/index.html` in a browser, paste the DSN, click the buttons.
 3. Watch the issues appear in the dashboard.
 
@@ -82,10 +93,17 @@ cd sdk && npm test
 
 ## API
 
+Everything except ingest, sign-up and login needs a session. Requests that change
+something also need the `XSRF-TOKEN` cookie repeated in an `X-XSRF-TOKEN` header.
+
 | Method | Path                                  | Purpose                                   |
 |--------|---------------------------------------|-------------------------------------------|
 | POST   | `/api/ingest/{projectId}/events`      | SDK endpoint. Header `X-Argus-Key`.   |
-| GET    | `/api/projects`                       | List projects                             |
+| POST   | `/api/auth/signup`                    | Create an account (JSON `email`, `password`) |
+| POST   | `/api/auth/login`                     | Log in (form fields `email`, `password`)  |
+| POST   | `/api/auth/logout`                    | Log out                                   |
+| GET    | `/api/auth/me`                        | The signed-in account                     |
+| GET    | `/api/projects`                       | List your projects                             |
 | POST   | `/api/projects`                       | Create project, returns its public key    |
 | GET    | `/api/projects/{id}`                  | One project                               |
 | PATCH  | `/api/projects/{id}`                  | Rename                                    |
@@ -97,8 +115,9 @@ cd sdk && npm test
 
 ## Not built yet
 
-- **Login.** The dashboard API has no authentication. Do not expose it to the internet as is.
-- **Rate limiting** on the ingest endpoint.
+- **Password reset and email verification.** Both need an email service.
+- **Teams.** A project belongs to one account and cannot be shared yet.
+- **Rate limiting** on the ingest, login and sign-up endpoints. Add it before exposing Argus to the internet.
 - **Queue** between ingest and processing. Ingest writes to the database directly for now.
 - **Source maps.** Stack traces from minified bundles show minified names.
 - **Alerts**, live event stream, event retention, automatic breadcrumbs (clicks, fetch, console).

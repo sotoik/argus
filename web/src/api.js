@@ -1,15 +1,42 @@
+let onSignedOut = () => {};
+
+/** Called when the server says the session is gone, for example after it expired. */
+export function setSignedOutHandler(handler) {
+  onSignedOut = handler;
+}
+
+const readCsrfCookie = () => document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1];
+
+/** Logging out, also in another tab, deletes the cookie. Any request brings a new one. */
+async function csrfToken() {
+  if (!readCsrfCookie()) await fetch("/api/auth/me");
+  return readCsrfCookie() ?? "";
+}
+
 async function request(path, options = {}) {
-  const response = await fetch(`/api${path}`, {
-    ...options,
-    headers: options.body ? { "Content-Type": "application/json" } : undefined,
-  });
+  const headers = {};
+  // A URLSearchParams body is a form; the browser sets that content type itself.
+  if (typeof options.body === "string") headers["Content-Type"] = "application/json";
+  // Proves the request comes from this page: other sites cannot read our cookie.
+  if (options.method) headers["X-XSRF-TOKEN"] = await csrfToken();
+
+  const response = await fetch(`/api${path}`, { ...options, headers });
   if (!response.ok) {
-    throw new Error(`${options.method || "GET"} ${path} failed with ${response.status}`);
+    if (response.status === 401 && !path.startsWith("/auth/")) onSignedOut();
+    const error = new Error(`${options.method || "GET"} ${path} failed with ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
   return response.status === 204 ? null : response.json();
 }
 
 export const api = {
+  me: () => request("/auth/me"),
+  signup: (email, password) =>
+    request("/auth/signup", { method: "POST", body: JSON.stringify({ email, password }) }),
+  login: (email, password) =>
+    request("/auth/login", { method: "POST", body: new URLSearchParams({ email, password }) }),
+  logout: () => request("/auth/logout", { method: "POST" }),
   listProjects: () => request("/projects"),
   createProject: (name) => request("/projects", { method: "POST", body: JSON.stringify({ name }) }),
   getProject: (projectId) => request(`/projects/${projectId}`),
