@@ -1,6 +1,6 @@
-package dev.faultline.server;
+package dev.argus.server;
 
-import dev.faultline.server.ingest.IngestController;
+import dev.argus.server.ingest.IngestController;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

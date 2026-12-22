@@ -1,7 +1,7 @@
-package dev.faultline.server.ingest;
+package dev.argus.server.ingest;
 
-import dev.faultline.server.event.EventPayload.ExceptionInfo;
-import dev.faultline.server.event.EventPayload.Frame;
+import dev.argus.server.event.EventPayload.ExceptionInfo;
+import dev.argus.server.event.EventPayload.Frame;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

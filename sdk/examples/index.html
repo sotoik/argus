@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Faultline SDK demo</title>
+  <title>Argus SDK demo</title>
   <style>
     body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 48px auto; padding: 0 20px; }
     input { width: 100%; padding: 8px; font: inherit; box-sizing: border-box; }
@@ -12,7 +12,7 @@
   </style>
 </head>
 <body>
-  <h1>Faultline SDK demo</h1>
+  <h1>Argus SDK demo</h1>
   <p>Build the SDK first (<code>npm run build</code> in <code>sdk/</code>), paste a DSN from the dashboard, then break things.</p>
 
   <label for="dsn">DSN</label>
@@ -31,16 +31,16 @@
   <script>
     const dsnInput = document.getElementById("dsn");
     const status = document.getElementById("status");
-    dsnInput.value = localStorage.getItem("faultline-demo-dsn") || "";
+    dsnInput.value = localStorage.getItem("argus-demo-dsn") || "";
 
     document.getElementById("start").addEventListener("click", () => {
       try {
-        Faultline.init({ dsn: dsnInput.value.trim(), release: "demo-1.0.0", environment: "demo" });
+        Argus.init({ dsn: dsnInput.value.trim(), release: "demo-1.0.0", environment: "demo" });
       } catch (error) {
         status.textContent = error.message;
         return;
       }
-      localStorage.setItem("faultline-demo-dsn", dsnInput.value.trim());
+      localStorage.setItem("argus-demo-dsn", dsnInput.value.trim());
       document.getElementById("actions").hidden = false;
       status.textContent = "Reporting is on.";
     });
@@ -50,21 +50,21 @@
     }
 
     document.getElementById("type-error").addEventListener("click", () => {
-      Faultline.addBreadcrumb("ui.click", "Uncaught TypeError button");
+      Argus.addBreadcrumb("ui.click", "Uncaught TypeError button");
       renderProfile(undefined);
     });
 
     document.getElementById("rejection").addEventListener("click", () => {
-      Faultline.addBreadcrumb("ui.click", "Unhandled rejection button");
+      Argus.addBreadcrumb("ui.click", "Unhandled rejection button");
       Promise.reject(new Error("Payment service timed out"));
     });
 
     document.getElementById("caught").addEventListener("click", () => {
-      Faultline.addBreadcrumb("ui.click", "Caught error button");
+      Argus.addBreadcrumb("ui.click", "Caught error button");
       try {
         JSON.parse("{ not json");
       } catch (error) {
-        Faultline.captureException(error, "warning");
+        Argus.captureException(error, "warning");
         status.textContent = "Caught a SyntaxError and reported it as a warning.";
       }
     });

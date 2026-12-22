@@ -1,4 +1,4 @@
-package dev.faultline.server.issue;
+package dev.argus.server.issue;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

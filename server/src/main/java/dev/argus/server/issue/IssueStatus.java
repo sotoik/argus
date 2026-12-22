@@ -1,4 +1,4 @@
-package dev.faultline.server.issue;
+package dev.argus.server.issue;
 
 public enum IssueStatus {
 	UNRESOLVED, RESOLVED, IGNORED

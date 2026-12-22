@@ -1,4 +1,4 @@
-# Faultline
+# Argus
 
 A small error tracker: a browser SDK reports uncaught errors, a server groups
 them into issues, and a dashboard shows what is breaking and how often.
@@ -6,7 +6,7 @@ them into issues, and a dashboard shows what is breaking and how often.
 ```
  browser page                server (Spring Boot)                dashboard (Vue)
 ┌──────────────┐  POST    ┌─────────────────────────┐   GET    ┌───────────────┐
-│ faultline-sdk│ ───────► │ ingest → fingerprint →  │ ◄─────── │ issues, stack │
+│ argus-sdk│ ───────► │ ingest → fingerprint →  │ ◄─────── │ issues, stack │
 │ (TypeScript) │  event   │ upsert issue, add event │   /api   │ traces, status│
 └──────────────┘          └───────────┬─────────────┘          └───────────────┘
                                       │
@@ -35,7 +35,7 @@ The issue row is created or counted with one `INSERT ... ON CONFLICT DO UPDATE`,
 so simultaneous identical errors cannot create duplicates. A resolved issue that
 receives a new event is reopened.
 
-See `server/src/main/java/dev/faultline/server/ingest/Fingerprinter.java`.
+See `server/src/main/java/dev/argus/server/ingest/Fingerprinter.java`.
 
 ## Run it
 
@@ -58,19 +58,19 @@ Then:
 ## Use the SDK
 
 ```ts
-import * as Faultline from "faultline-sdk";
+import * as Argus from "argus-sdk";
 
-Faultline.init({ dsn: "http://<key>@localhost:8080/1", release: "1.4.2" });
+Argus.init({ dsn: "http://<key>@localhost:8080/1", release: "1.4.2" });
 
 // Uncaught errors and unhandled promise rejections are reported automatically.
 // Report a handled one yourself:
 try {
   riskyThing();
 } catch (error) {
-  Faultline.captureException(error);
+  Argus.captureException(error);
 }
 
-Faultline.addBreadcrumb("ui.click", "Save button");
+Argus.addBreadcrumb("ui.click", "Save button");
 ```
 
 ## Tests
@@ -84,7 +84,7 @@ cd sdk && npm test
 
 | Method | Path                                  | Purpose                                   |
 |--------|---------------------------------------|-------------------------------------------|
-| POST   | `/api/ingest/{projectId}/events`      | SDK endpoint. Header `X-Faultline-Key`.   |
+| POST   | `/api/ingest/{projectId}/events`      | SDK endpoint. Header `X-Argus-Key`.   |
 | GET    | `/api/projects`                       | List projects                             |
 | POST   | `/api/projects`                       | Create project, returns its public key    |
 | GET    | `/api/projects/{id}/issues?status=`   | Issues, newest activity first             |

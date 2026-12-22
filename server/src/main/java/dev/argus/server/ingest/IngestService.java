@@ -1,9 +1,9 @@
-package dev.faultline.server.ingest;
+package dev.argus.server.ingest;
 
-import dev.faultline.server.event.EventPayload;
-import dev.faultline.server.event.EventPayload.ExceptionInfo;
-import dev.faultline.server.event.EventPayload.Frame;
-import dev.faultline.server.event.EventStore;
+import dev.argus.server.event.EventPayload;
+import dev.argus.server.event.EventPayload.ExceptionInfo;
+import dev.argus.server.event.EventPayload.Frame;
+import dev.argus.server.event.EventStore;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

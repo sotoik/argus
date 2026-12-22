@@ -1,4 +1,4 @@
-package dev.faultline.server.issue;
+package dev.argus.server.issue;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -13,7 +13,7 @@ import java.time.Instant;
 
 /**
  * Read model for the dashboard. Rows are created and counted by
- * {@link dev.faultline.server.ingest.IngestService} with a single SQL upsert,
+ * {@link dev.argus.server.ingest.IngestService} with a single SQL upsert,
  * so the only field changed through JPA is {@code status}.
  */
 @Entity

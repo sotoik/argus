@@ -42,7 +42,7 @@ export function close(): void {
 /**
  * Reports an error you caught yourself:
  *
- *   try { save(); } catch (err) { Faultline.captureException(err); }
+ *   try { save(); } catch (err) { Argus.captureException(err); }
  *
  * The parameter is `unknown` because JavaScript can throw anything, not just
  * Error objects: `throw "oops"` and `throw 42` are both legal.
@@ -141,7 +141,7 @@ function listenForGlobalErrors(): () => void {
 const fetchTransport: Transport = async (endpoint, publicKey, event) => {
   await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Faultline-Key": publicKey },
+    headers: { "Content-Type": "application/json", "X-Argus-Key": publicKey },
     body: JSON.stringify(event),
     // Lets the request finish even if the user navigates away right after the error.
     keepalive: true,

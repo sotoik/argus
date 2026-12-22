@@ -1,4 +1,4 @@
-package dev.faultline.server.event;
+package dev.argus.server.event;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;

@@ -1,8 +1,8 @@
-package dev.faultline.server.ingest;
+package dev.argus.server.ingest;
 
-import dev.faultline.server.event.EventPayload;
-import dev.faultline.server.project.Project;
-import dev.faultline.server.project.ProjectRepository;
+import dev.argus.server.event.EventPayload;
+import dev.argus.server.project.Project;
+import dev.argus.server.project.ProjectRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,7 +22,7 @@ import java.util.UUID;
 @RestController
 public class IngestController {
 
-	public static final String KEY_HEADER = "X-Faultline-Key";
+	public static final String KEY_HEADER = "X-Argus-Key";
 
 	private final ProjectRepository projects;
 	private final IngestService ingest;

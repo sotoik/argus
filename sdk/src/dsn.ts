@@ -16,13 +16,13 @@ export function parseDsn(dsn: string): Dsn {
   try {
     url = new URL(dsn);
   } catch {
-    throw new Error(`Faultline: invalid DSN "${dsn}"`);
+    throw new Error(`Argus: invalid DSN "${dsn}"`);
   }
 
   const publicKey = url.username;
   const projectId = url.pathname.replace(/^\/+|\/+$/g, "");
   if (!publicKey || !/^\d+$/.test(projectId)) {
-    throw new Error(`Faultline: invalid DSN "${dsn}", expected http://<key>@<host>/<projectId>`);
+    throw new Error(`Argus: invalid DSN "${dsn}", expected http://<key>@<host>/<projectId>`);
   }
 
   return {

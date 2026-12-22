@@ -1,4 +1,4 @@
-package dev.faultline.server.event;
+package dev.argus.server.event;
 
 import java.time.Instant;
 import java.util.UUID;

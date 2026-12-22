@@ -1,4 +1,4 @@
-package dev.faultline.server.event;
+package dev.argus.server.event;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.validation.Valid;

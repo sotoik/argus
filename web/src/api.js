@@ -20,7 +20,7 @@ export const api = {
   listEvents: (issueId) => request(`/issues/${issueId}/events`),
 };
 
-/** The string a site pastes into Faultline.init(). Mirrors parseDsn() in the SDK. */
+/** The string a site pastes into Argus.init(). Mirrors parseDsn() in the SDK. */
 export function dsnFor(project, serverUrl = import.meta.env.VITE_INGEST_URL || "http://localhost:8080") {
   const url = new URL(serverUrl);
   return `${url.protocol}//${project.publicKey}@${url.host}/${project.id}`;

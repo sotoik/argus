@@ -1,6 +1,6 @@
-package dev.faultline.server.config;
+package dev.argus.server.config;
 
-import dev.faultline.server.ingest.IngestController;
+import dev.argus.server.ingest.IngestController;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;

@@ -1,7 +1,7 @@
 {
-  "name": "faultline-sdk",
+  "name": "argus-sdk",
   "version": "0.1.0",
-  "description": "Browser error reporting SDK for Faultline",
+  "description": "Browser error reporting SDK for Argus",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",

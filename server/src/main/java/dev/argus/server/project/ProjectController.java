@@ -1,4 +1,4 @@
-package dev.faultline.server.project;
+package dev.argus.server.project;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;

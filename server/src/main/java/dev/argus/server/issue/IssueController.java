@@ -1,7 +1,7 @@
-package dev.faultline.server.issue;
+package dev.argus.server.issue;
 
-import dev.faultline.server.event.EventStore;
-import dev.faultline.server.event.StoredEvent;
+import dev.argus.server.event.EventStore;
+import dev.argus.server.event.StoredEvent;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;

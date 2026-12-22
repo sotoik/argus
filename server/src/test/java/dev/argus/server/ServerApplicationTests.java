@@ -1,4 +1,4 @@
-package dev.faultline.server;
+package dev.argus.server;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

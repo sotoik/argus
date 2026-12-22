@@ -1,4 +1,4 @@
-package dev.faultline.server;
+package dev.argus.server;
 
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;

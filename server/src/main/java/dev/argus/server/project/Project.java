@@ -1,4 +1,4 @@
-package dev.faultline.server.project;
+package dev.argus.server.project;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
