@@ -22,8 +22,10 @@
 
   <div id="actions" hidden>
     <p>Each button fails in a different way. Watch the issues appear in the dashboard. Clicking the same button again within 5 seconds sends nothing: the SDK skips repeats.</p>
+    <p>Each issue also lists what you did before it: clicks, requests and console errors are recorded automatically.</p>
     <button id="type-error">Uncaught TypeError</button>
     <button id="rejection">Unhandled promise rejection</button>
+    <button id="request">Failed request, then a crash</button>
     <button id="caught">Caught and reported by hand</button>
   </div>
   <p id="status"></p>
@@ -56,17 +58,22 @@
     }
 
     document.getElementById("type-error").addEventListener("click", () => {
-      Argus.addBreadcrumb("ui.click", "Uncaught TypeError button");
       renderProfile(undefined);
     });
 
     document.getElementById("rejection").addEventListener("click", () => {
-      Argus.addBreadcrumb("ui.click", "Unhandled rejection button");
       Promise.reject(new Error("Payment service timed out"));
     });
 
+    document.getElementById("request").addEventListener("click", async () => {
+      // The issue shows this request, without the token, and the console line below.
+      const response = await fetch("./cart.json?token=not-recorded");
+      console.error("Could not load the cart", response.status);
+      const cart = response.ok ? await response.json() : {};
+      status.textContent = `${cart.items.length} items`; // cart.items is undefined: TypeError
+    });
+
     document.getElementById("caught").addEventListener("click", () => {
-      Argus.addBreadcrumb("ui.click", "Caught error button");
       try {
         JSON.parse("{ not json");
       } catch (error) {

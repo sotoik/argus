@@ -1,13 +1,22 @@
+import { recordBreadcrumbs, shorten } from "./breadcrumbs";
 import { parseDsn, type Dsn } from "./dsn";
 import { parseStack } from "./stack";
 import { Throttle } from "./throttle";
 import type { Breadcrumb, EventPayload, ExceptionInfo, InitOptions, Level, Transport } from "./types";
 
-export type { Breadcrumb, EventPayload, ExceptionInfo, Frame, InitOptions, Level, Transport, TransportResult } from "./types";
+export type { AutoBreadcrumbs, Breadcrumb, EventPayload, ExceptionInfo, Frame, InitOptions, Level, Transport, TransportResult } from "./types";
 export { parseStack } from "./stack";
 export { parseDsn } from "./dsn";
 
 const DEFAULT_MAX_BREADCRUMBS = 30;
+
+// The server refuses an event with anything longer, so cut it here rather than lose the event.
+const MAX_BREADCRUMBS = 100;
+const MAX_BREADCRUMB_LENGTH = 300;
+const MAX_CATEGORY_LENGTH = 100;
+const MAX_MESSAGE_LENGTH = 4000;
+const MAX_URL_LENGTH = 2000;
+
 const DEFAULT_RETRY_AFTER_MS = 60_000;
 
 interface Client {
@@ -17,6 +26,7 @@ interface Client {
   breadcrumbs: Breadcrumb[];
   throttle: Throttle;
   removeListeners: () => void;
+  stopRecording: () => void;
 }
 
 // `Client | undefined`: the compiler makes every function below deal with the
@@ -26,20 +36,27 @@ let client: Client | undefined;
 /** Call once, as early as possible in the page. */
 export function init(options: InitOptions): void {
   close();
+  const dsn = parseDsn(options.dsn);
+  const recording = options.autoBreadcrumbs ?? true;
   client = {
-    dsn: parseDsn(options.dsn),
+    dsn,
     options,
     transport: options.transport ?? fetchTransport,
     breadcrumbs: [],
     throttle: new Throttle(),
     removeListeners:
       options.captureGlobalErrors === false || typeof window === "undefined" ? () => {} : listenForGlobalErrors(),
+    stopRecording:
+      recording === false || typeof window === "undefined"
+        ? () => {}
+        : recordBreadcrumbs(recording === true ? {} : recording, dsn.endpoint, addBreadcrumb),
   };
 }
 
-/** Stops reporting and removes the global listeners. */
+/** Stops reporting, removes the global listeners and puts fetch, console and history back. */
 export function close(): void {
   client?.removeListeners();
+  client?.stopRecording();
   client = undefined;
 }
 
@@ -55,13 +72,20 @@ export function captureException(error: unknown, level: Level = "error"): void {
   send(toExceptionInfo(error), level);
 }
 
-/** Records a step leading up to an error ("clicked save", "GET /api/user 500"). Sent with the next event. */
+/**
+ * Records a step leading up to an error, sent with the next event. Clicks, requests, page
+ * changes and console errors are recorded automatically; use this for what only you know.
+ */
 export function addBreadcrumb(category: string, message: string): void {
   if (!client) {
     return;
   }
-  client.breadcrumbs.push({ timestamp: new Date().toISOString(), category, message });
-  const max = client.options.maxBreadcrumbs ?? DEFAULT_MAX_BREADCRUMBS;
+  client.breadcrumbs.push({
+    timestamp: new Date().toISOString(),
+    category: shorten(category, MAX_CATEGORY_LENGTH),
+    message: shorten(message, MAX_BREADCRUMB_LENGTH),
+  });
+  const max = Math.min(client.options.maxBreadcrumbs ?? DEFAULT_MAX_BREADCRUMBS, MAX_BREADCRUMBS);
   if (client.breadcrumbs.length > max) {
     client.breadcrumbs.splice(0, client.breadcrumbs.length - max);
   }
@@ -86,7 +110,7 @@ function send(exception: ExceptionInfo, level: Level): void {
     breadcrumbs: [...client.breadcrumbs],
     tags: client.options.tags ?? {},
     request:
-      typeof window === "undefined" ? undefined : { url: window.location.href, userAgent: navigator.userAgent },
+      typeof window === "undefined" ? undefined : { url: window.location.href.slice(0, MAX_URL_LENGTH), userAgent: navigator.userAgent },
   };
 
   // An error reporter must never break the page it is watching, and must never
@@ -112,13 +136,13 @@ export function toExceptionInfo(error: unknown): ExceptionInfo {
   if (error instanceof Error) {
     return {
       type: error.name || "Error",
-      message: error.message,
+      message: shorten(error.message, MAX_MESSAGE_LENGTH),
       frames: parseStack(error.stack),
     };
   }
   return {
     type: "NonError",
-    message: describe(error),
+    message: shorten(describe(error), MAX_MESSAGE_LENGTH),
     frames: [],
   };
 }

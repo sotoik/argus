@@ -54,14 +54,26 @@ export type Transport = (
   event: EventPayload,
 ) => Promise<TransportResult | void>;
 
+/** What to record automatically. Everything is on unless set to false. */
+export interface AutoBreadcrumbs {
+  clicks?: boolean;
+  /** fetch and XMLHttpRequest: method, address without query string, and status. */
+  requests?: boolean;
+  navigation?: boolean;
+  /** console.error and console.warn. Turn off if your site logs personal data. */
+  console?: boolean;
+}
+
 export interface InitOptions {
   /** Copied from the project page in the dashboard, e.g. "http://<key>@localhost:8080/1". */
   dsn: string;
   release?: string;
   environment?: string;
   tags?: Record<string, string>;
-  /** How many breadcrumbs to keep. Older ones are dropped. Default 30. */
+  /** How many breadcrumbs to keep. Older ones are dropped. Default 30, at most 100. */
   maxBreadcrumbs?: number;
+  /** Set to false to record none of them, or to an object to pick. Default: all. */
+  autoBreadcrumbs?: boolean | AutoBreadcrumbs;
   /** Set to false to stop the SDK from listening for uncaught errors. Default true. */
   captureGlobalErrors?: boolean;
   transport?: Transport;

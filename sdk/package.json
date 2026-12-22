@@ -23,6 +23,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "jsdom": "^26.1.0",
     "tsup": "^8.3.5",
     "typescript": "^5.7.2",
     "vitest": "^3.0.0"

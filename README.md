@@ -129,8 +129,34 @@ try {
   Argus.captureException(error);
 }
 
-Argus.addBreadcrumb("ui.click", "Save button");
+// Add a step that only your code knows about:
+Argus.addBreadcrumb("cart", "Coupon applied");
 ```
+
+### Breadcrumbs
+
+Every event carries the last 30 things that happened before it. These are recorded automatically:
+
+| Kind         | Example                        |
+|--------------|--------------------------------|
+| `clicks`     | `button "Pay now"`             |
+| `requests`   | `POST /api/payments 504`       |
+| `navigation` | `/cart -> /checkout`           |
+| `console`    | `Could not load the cart 500` (`console.error` and `console.warn`) |
+
+Breadcrumbs never contain typed text, request or response bodies, or query strings. Two
+things to know: button and link labels are recorded as shown, and so is the text your site
+logs to the console. Switch kinds off if those can hold personal data:
+
+```ts
+Argus.init({ dsn, autoBreadcrumbs: { console: false } }); // or `false` for none
+```
+
+If you load the SDK with a `<script>` tag from another address, such as a CDN, add the
+attribute: `<script src="..." crossorigin>`. Without it browsers hide errors that pass
+through the script, so the SDK leaves `fetch` alone and records no `fetch` requests.
+
+The event itself includes the full address of the page, with its query string.
 
 ## Tests
 
@@ -167,4 +193,4 @@ something also need the `XSRF-TOKEN` cookie repeated in an `X-XSRF-TOKEN` header
 - **Teams.** A project belongs to one account and cannot be shared yet.
 - **Queue** between ingest and processing. Ingest writes to the database directly for now.
 - **Source maps.** Stack traces from minified bundles show minified names.
-- **Alerts**, live event stream, event retention, automatic breadcrumbs (clicks, fetch, console).
+- **Alerts**, live event stream, event retention.
