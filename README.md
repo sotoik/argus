@@ -41,7 +41,15 @@ See `server/src/main/java/dev/argus/server/ingest/Fingerprinter.java`.
 
 Production code is minified, so a crash is reported at a place like
 `index-_7tXHWEg.js:2:2792`. The Vite plugin sends the source maps of every production
-build to Argus, which can use them to find the original file and line.
+build to Argus. When an error arrives, the server looks up where it happened in your own code:
+
+```
+E   index-CG_RRwTd.js:2:2793   →   calculateTotal   src/checkout.js:3   return order.cart.total * 1.2;
+nt  index-CG_RRwTd.js:2:2826   →   submitOrder      src/checkout.js:7   const total = calculateTotal(order);
+```
+
+Translated errors are grouped by the original places, so a bug stays one issue across deploys
+even though every build has new file names and minified names.
 
 ```js
 // vite.config.js
@@ -60,6 +68,13 @@ where the site is built. Unlike the key in the DSN, this one is secret.
 - The SDK takes the release from the plugin, so it is set in one place. Change it with every deploy.
 - Without a key, or when Argus cannot be reached, the build still succeeds and prints a warning.
 - Argus keeps the maps of the last 10 releases of each project.
+- Errors are translated when they arrive, so the maps have to be there first. The original report
+  is stored next to the translation.
+- A map holds positions, not function names. The name is read from the line that calls the
+  function; where that is not possible, the minified name is shown and left out of the grouping.
+
+The decoder is written from the [specification](https://tc39.es/ecma426/), without a library: see
+`server/src/main/java/dev/argus/server/sourcemap/SourceMap.java`.
 
 ## Flood protection
 
@@ -220,5 +235,5 @@ something also need the `XSRF-TOKEN` cookie repeated in an `X-XSRF-TOKEN` header
 - **Password reset and email verification.** Both need an email service.
 - **Teams.** A project belongs to one account and cannot be shared yet.
 - **Queue** between ingest and processing. Ingest writes to the database directly for now.
-- **Reading source maps.** They are uploaded and stored, but stack traces still show minified names.
+- **Original stack traces in the dashboard.** The API returns them (`originalFrames`), but an issue's page still shows the minified ones.
 - **Alerts**, live event stream, event retention.

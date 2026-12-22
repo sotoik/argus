@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -13,8 +14,11 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Optional;
+import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 @Repository
@@ -26,6 +30,9 @@ public class SourceMapStore {
 	private static final SecureRandom RANDOM = new SecureRandom();
 
 	public record Release(String release, long files, long bytes, Instant uploadedAt) {
+	}
+
+	record Entry(long id, String file, Instant uploadedAt) {
 	}
 
 	static class ProjectFullException extends RuntimeException {
@@ -96,6 +103,33 @@ public class SourceMapStore {
 				.query((rs, row) -> new Release(rs.getString("release"), rs.getLong("files"), rs.getLong("bytes"),
 						rs.getTimestamp("uploaded_at").toInstant()))
 				.list();
+	}
+
+	List<Entry> find(long projectId, String release, Collection<String> files) {
+		return jdbc.sql("""
+				SELECT id, file, uploaded_at FROM source_maps
+				WHERE project_id = :projectId AND release = :release AND file IN (:files)
+				""")
+				.param("projectId", projectId).param("release", release).param("files", files)
+				.query((rs, row) -> new Entry(rs.getLong("id"), rs.getString("file"),
+						rs.getTimestamp("uploaded_at").toInstant()))
+				.list();
+	}
+
+	/** Empty when the map was removed in the meantime. */
+	Optional<byte[]> content(long id) {
+		return jdbc.sql("SELECT content FROM source_maps WHERE id = :id")
+				.param("id", id).query(byte[].class).optional()
+				.map(SourceMapStore::gunzip);
+	}
+
+	private static byte[] gunzip(byte[] content) {
+		try (GZIPInputStream gzip = new GZIPInputStream(new ByteArrayInputStream(content))) {
+			return gzip.readAllBytes();
+		}
+		catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	private static byte[] gzip(byte[] content) {
