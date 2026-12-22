@@ -37,6 +37,26 @@ receives a new event is reopened.
 
 See `server/src/main/java/dev/argus/server/ingest/Fingerprinter.java`.
 
+## Flood protection
+
+One broken page can throw thousands of errors a minute, so there is a limit on both sides.
+
+| Where  | Limit                                                          | Setting (environment variable)        |
+|--------|----------------------------------------------------------------|---------------------------------------|
+| SDK    | The same error once every 5 seconds, 30 events a minute in all | -                                     |
+| Server | 300 events a minute per project                                | `ARGUS_LIMITS_INGESTPERMINUTE`        |
+| Server | 20 logins per 15 minutes and address                           | `ARGUS_LIMITS_LOGINSPER15MINUTES`     |
+| Server | 10 sign-ups an hour per address                                | `ARGUS_LIMITS_SIGNUPSPERHOUR`         |
+| Server | 256 KB per request                                             | -                                     |
+
+Over a limit the server answers `429` with `Retry-After`, and the SDK stays quiet for
+that long. Skipped events are not counted, so during a flood an issue's event count is
+lower than the number of times the error really happened.
+
+The counters live in memory, so they are per server and reset on restart. Behind a
+reverse proxy, set `SERVER_FORWARDHEADERSSTRATEGY=native`; otherwise all visitors share
+the proxy's address and its login limit.
+
 ## Accounts
 
 Anyone can sign up, and each account sees only its own projects. Someone else's
@@ -117,7 +137,6 @@ something also need the `XSRF-TOKEN` cookie repeated in an `X-XSRF-TOKEN` header
 
 - **Password reset and email verification.** Both need an email service.
 - **Teams.** A project belongs to one account and cannot be shared yet.
-- **Rate limiting** on the ingest, login and sign-up endpoints. Add it before exposing Argus to the internet.
 - **Queue** between ingest and processing. Ingest writes to the database directly for now.
 - **Source maps.** Stack traces from minified bundles show minified names.
 - **Alerts**, live event stream, event retention, automatic breadcrumbs (clicks, fetch, console).

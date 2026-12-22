@@ -1,5 +1,7 @@
 package dev.argus.server.config;
 
+import dev.argus.server.limit.AuthRateLimitFilter;
+import dev.argus.server.limit.LimitProperties;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,6 +16,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 
 @Configuration
@@ -43,7 +46,7 @@ public class SecurityConfig {
 	/** Everything else is the dashboard: a session cookie, and closed unless listed here. */
 	@Bean
 	@Order(2)
-	SecurityFilterChain dashboard(HttpSecurity http) throws Exception {
+	SecurityFilterChain dashboard(HttpSecurity http, LimitProperties limits) throws Exception {
 		return http
 				.authorizeHttpRequests(requests -> requests
 						// Without this, a 404 or 400 would turn into a 401 on its way to the error page.
@@ -64,6 +67,8 @@ public class SecurityConfig {
 				// An API answers 401 instead of redirecting to a login page.
 				.exceptionHandling(errors -> errors
 						.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+				// Before the password check, because hashing a password is slow on purpose.
+				.addFilterBefore(new AuthRateLimitFilter(limits), UsernamePasswordAuthenticationFilter.class)
 				.requestCache(cache -> cache.disable())
 				.build();
 	}

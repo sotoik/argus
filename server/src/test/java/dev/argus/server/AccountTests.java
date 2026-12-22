@@ -55,7 +55,10 @@ class AccountTests {
 
 	@BeforeEach
 	void setUp() {
-		mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+		mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity())
+				// Its own address per test, so the tests do not use up each other's sign-up limit.
+				.defaultRequest(get("/").with(RateLimitTests.from("test-" + UUID.randomUUID())))
+				.build();
 		email = UUID.randomUUID() + "@example.com";
 	}
 

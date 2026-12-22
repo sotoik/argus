@@ -17,6 +17,7 @@ const isSignup = computed(() => props.mode === "signup");
 const MESSAGES = {
   400: "Check the email address, and use a password of 10 to 72 characters.",
   401: "Wrong email or password.",
+  429: "Too many attempts. Wait a while, then try again.",
   409: "That email already has an account. Log in instead.",
 };
 

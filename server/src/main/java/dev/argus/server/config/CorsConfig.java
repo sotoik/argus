@@ -2,6 +2,7 @@ package dev.argus.server.config;
 
 import dev.argus.server.ingest.IngestController;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -18,6 +19,7 @@ public class CorsConfig implements WebMvcConfigurer {
 				.allowedOrigins("*")
 				.allowedMethods("POST")
 				.allowedHeaders("Content-Type", IngestController.KEY_HEADER)
+				.exposedHeaders(HttpHeaders.RETRY_AFTER) // otherwise the browser hides it from the SDK
 				.maxAge(3600);
 	}
 }
