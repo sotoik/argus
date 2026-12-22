@@ -86,7 +86,12 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 
 .cards, .issues, .frames { list-style: none; margin: 0; padding: 0; }
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 12px; }
-.card-title { font-weight: 600; font-size: 16px; }
+.card-head { display: flex; gap: 8px; align-items: center; }
+.card-head input { flex: 1; min-width: 0; }
+.card-title { flex: 1; min-width: 0; font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; padding: 10px; border: 1px solid var(--error); border-radius: 6px; }
+.confirm span { flex: 1; min-width: 200px; }
+button.danger { border-color: var(--error); color: var(--error); font-weight: 600; }
 .dsn { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
 .dsn code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 7px 10px; background: var(--bg); border-radius: 6px; }
 

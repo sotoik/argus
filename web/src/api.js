@@ -6,12 +6,16 @@ async function request(path, options = {}) {
   if (!response.ok) {
     throw new Error(`${options.method || "GET"} ${path} failed with ${response.status}`);
   }
-  return response.json();
+  return response.status === 204 ? null : response.json();
 }
 
 export const api = {
   listProjects: () => request("/projects"),
   createProject: (name) => request("/projects", { method: "POST", body: JSON.stringify({ name }) }),
+  getProject: (projectId) => request(`/projects/${projectId}`),
+  renameProject: (projectId, name) =>
+    request(`/projects/${projectId}`, { method: "PATCH", body: JSON.stringify({ name }) }),
+  deleteProject: (projectId) => request(`/projects/${projectId}`, { method: "DELETE" }),
   listIssues: (projectId, status) =>
     request(`/projects/${projectId}/issues${status ? `?status=${status}` : ""}`),
   getIssue: (issueId) => request(`/issues/${issueId}`),

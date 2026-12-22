@@ -7,6 +7,8 @@ const name = ref("");
 const error = ref("");
 const loading = ref(true);
 const copiedId = ref(null);
+const renaming = ref(null); // { id, name } of the project being renamed
+const deletingId = ref(null); // the project waiting for a delete confirmation
 
 async function load() {
   try {
@@ -28,6 +30,42 @@ async function create() {
     error.value = e.message;
   }
 }
+
+function startRename(project) {
+  deletingId.value = null;
+  renaming.value = { id: project.id, name: project.name };
+}
+
+function startDelete(project) {
+  renaming.value = null;
+  deletingId.value = project.id;
+}
+
+async function rename() {
+  const { id, name: newName } = renaming.value;
+  if (!newName.trim()) return;
+  error.value = "";
+  try {
+    const updated = await api.renameProject(id, newName);
+    projects.value = projects.value.map((project) => (project.id === id ? updated : project));
+    renaming.value = null;
+  } catch (e) {
+    error.value = e.message;
+  }
+}
+
+async function remove(project) {
+  error.value = "";
+  try {
+    await api.deleteProject(project.id);
+    projects.value = projects.value.filter((other) => other.id !== project.id);
+    deletingId.value = null;
+  } catch (e) {
+    error.value = e.message;
+  }
+}
+
+const vFocus = { mounted: (element) => element.focus() };
 
 async function copy(project) {
   await navigator.clipboard.writeText(dsnFor(project));
@@ -54,7 +92,27 @@ onMounted(load);
 
   <ul class="cards">
     <li v-for="project in projects" :key="project.id" class="card">
-      <RouterLink :to="`/projects/${project.id}`" class="card-title">{{ project.name }}</RouterLink>
+      <form v-if="renaming?.id === project.id" class="card-head" @submit.prevent="rename">
+        <input
+          v-model="renaming.name"
+          v-focus
+          maxlength="100"
+          aria-label="Project name"
+          @keydown.esc="renaming = null"
+        />
+        <button type="submit" class="primary" :disabled="!renaming.name.trim()">Save</button>
+        <button type="button" @click="renaming = null">Cancel</button>
+      </form>
+      <div v-else class="card-head">
+        <RouterLink :to="`/projects/${project.id}`" class="card-title">{{ project.name }}</RouterLink>
+        <button type="button" :aria-label="`Rename ${project.name}`" @click="startRename(project)">Rename</button>
+        <button type="button" :aria-label="`Delete ${project.name}`" @click="startDelete(project)">Delete</button>
+      </div>
+      <div v-if="deletingId === project.id" class="confirm" role="alert">
+        <span>Delete {{ project.name }} with all its issues and events? This cannot be undone.</span>
+        <button type="button" class="danger" @click="remove(project)">Delete project</button>
+        <button type="button" @click="deletingId = null">Cancel</button>
+      </div>
       <div class="dsn">
         <code>{{ dsnFor(project) }}</code>
         <button type="button" @click="copy(project)">{{ copiedId === project.id ? "Copied" : "Copy DSN" }}</button>

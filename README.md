@@ -87,6 +87,9 @@ cd sdk && npm test
 | POST   | `/api/ingest/{projectId}/events`      | SDK endpoint. Header `X-Argus-Key`.   |
 | GET    | `/api/projects`                       | List projects                             |
 | POST   | `/api/projects`                       | Create project, returns its public key    |
+| GET    | `/api/projects/{id}`                  | One project                               |
+| PATCH  | `/api/projects/{id}`                  | Rename                                    |
+| DELETE | `/api/projects/{id}`                  | Delete with all its issues and events     |
 | GET    | `/api/projects/{id}/issues?status=`   | Issues, newest activity first             |
 | GET    | `/api/issues/{id}`                    | One issue                                 |
 | PATCH  | `/api/issues/{id}`                    | Set status: `UNRESOLVED`, `RESOLVED`, `IGNORED` |
