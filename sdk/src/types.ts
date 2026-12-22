@@ -1,0 +1,59 @@
+// The wire format sent to the server. This is the contract between sdk/ and
+// server/: it mirrors EventPayload.java, and a change here needs the matching
+// change there.
+//
+// Coming from Java: an `interface` here describes the shape of a plain object.
+// Nothing "implements" it. Any object with these fields is an EventPayload.
+
+// A union of string literals. Like a Java enum, but the values are just strings.
+export type Level = "error" | "warning" | "info";
+
+export interface Frame {
+  // `?` marks a field as optional: its type is `string | undefined`.
+  function?: string;
+  file?: string;
+  line?: number;
+  column?: number;
+}
+
+export interface ExceptionInfo {
+  type: string;
+  message: string;
+  /** Most recent call first. */
+  frames: Frame[];
+}
+
+export interface Breadcrumb {
+  timestamp: string;
+  category: string;
+  message: string;
+}
+
+export interface EventPayload {
+  timestamp: string;
+  level: Level;
+  platform: "browser";
+  release?: string;
+  environment?: string;
+  exception: ExceptionInfo;
+  breadcrumbs: Breadcrumb[];
+  // Record<K, V> is an object used as a map, like Map<String, String> in Java.
+  tags: Record<string, string>;
+  request?: { url: string; userAgent: string };
+}
+
+/** Sends one event. Swappable so tests can capture events instead of using the network. */
+export type Transport = (endpoint: string, publicKey: string, event: EventPayload) => Promise<void>;
+
+export interface InitOptions {
+  /** Copied from the project page in the dashboard, e.g. "http://<key>@localhost:8080/1". */
+  dsn: string;
+  release?: string;
+  environment?: string;
+  tags?: Record<string, string>;
+  /** How many breadcrumbs to keep. Older ones are dropped. Default 30. */
+  maxBreadcrumbs?: number;
+  /** Set to false to stop the SDK from listening for uncaught errors. Default true. */
+  captureGlobalErrors?: boolean;
+  transport?: Transport;
+}
